@@ -103,6 +103,10 @@ target_link_libraries(labrecorder
 	LSL::lsl
 )
 
+add_executable(testrecording src/test_recording.cpp)
+target_link_libraries(testrecording PRIVATE labrecorder Threads::Threads LSL::lsl)
+set_target_properties(testrecording PROPERTIES BUILD_RPATH "${CMAKE_CURRENT_BINARY_DIR};/opt/local/lib" BUILD_WITH_INSTALL_RPATH FALSE)
+
 installLSLApp(xdfwriter)
 installLSLApp(labrecorder)
 
