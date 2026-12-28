@@ -114,10 +114,27 @@ static void records_a_stream_that_appears_later_once() {
 		"Did not record the late stream exactly once!");
 }
 
+static void counts_every_sample_in_the_footer() {
+	const std::string filename = "test_recording_count.xdf";
+	auto outlet = marker_outlet("TestSampleCount");
+	auto *instance = start_recording(filename, "TestSampleCount");
+
+	for (int i = 0; i < 5; ++i) {
+		push_marker(outlet, "[counted-marker]");
+		wait_ms(50);
+	}
+
+	const std::string contents = finish_recording(instance, filename);
+	check(count_of("[counted-marker]", contents) == 5, "Did not record all 5 samples!");
+	check(count_of("<sample_count>5</sample_count>", contents) == 1,
+		"Did not count every sample in the footer!");
+}
+
 int main() {
 	records_every_sample_pushed_between_create_and_stop();
 	records_a_lone_sample_pushed_just_before_stop();
 	records_a_stream_that_appears_later_once();
+	counts_every_sample_in_the_footer();
 
 	if (failures == 0) std::cout << "All recording tests passed.\n";
 	return failures == 0 ? 0 : 1;
